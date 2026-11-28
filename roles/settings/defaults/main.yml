@@ -1,4 +1,11 @@
 ---
+# Feature toggles — naming pattern: settings_enable_<feature>
+
+# Console-setup service management (systemd; needs a real system).
+settings_enable_console: true
+
+# Timezone (timedatectl) + chrony service management (systemd bus).
+settings_enable_time: true
 settings_hostname: "{{ inventory_hostname }}"
 
 # Custom /etc/hosts entries — list of dicts mapping an IP to one or more

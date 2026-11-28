@@ -56,8 +56,8 @@ Resolved facts: `user_resolved`, `user_present`, `user_absent`,
 | Variable | Default | Description |
 |---|---|---|
 | `user_groups_list` | `[]` | Explicit list of group dicts (`name`, `state`, `gid`, `system`) |
-| `user_sudo_macros` | `{ ADMIN_DEFAULT: …, ADMIN_DEBUG: …, ADMIN_MINIMAL: … }` | Cmnd_Alias macro name → command patterns, rendered into the shared macros file |
-| `user_sudo_macros_file` | `/etc/sudoers.d/00_macros` | Path of the shared Cmnd_Alias macros file |
+| `user_sudo_macros` | `{ ADMIN_DEFAULT: …, ADMIN_DEBUG: …, ADMIN_MINIMAL: … }` | Cmnd_Alias macro name → command patterns, rendered one alias per macro file |
+| `user_sudo_macros_files` | `{ ADMIN_DEFAULT: /etc/sudoers.d/00_macros_admin_default, … }` | Per-group macro file paths — each Cmnd_Alias renders into its own file |
 
 ## Dependencies
 

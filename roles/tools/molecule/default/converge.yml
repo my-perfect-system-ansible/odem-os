@@ -1,15 +1,9 @@
 ---
-# Minimal converge: invoke the role with default vars + a synthetic user
-# so user-resolved consumers see something without enabling all roles.
+# Minimal converge: invoke the role with default vars — installs the CLI tool
+# package sets (archives, build, fm, core, transfer, net, stats).
 
 - name: Converge
   hosts: all
   become: true
-  vars:
-    user_catalog:
-      molecule_user:
-        user_roles: {}
-    user_list:
-      - name: molecule_user
   roles:
     - role: odem.os.tools

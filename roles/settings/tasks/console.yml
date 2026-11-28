@@ -28,4 +28,6 @@
     name: console-setup.service
     enabled: true
     state: started
-  when: ansible_facts['os_family'] == 'Debian'
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - settings_enable_console

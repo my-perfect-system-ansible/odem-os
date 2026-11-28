@@ -1,15 +1,12 @@
 ---
-# Minimal converge: invoke the role with default vars + a synthetic user
-# so user-resolved consumers see something without enabling all roles.
+# Minimal converge: repo configuration + upgrades with defaults. Auto upgrades
+# are disabled — their tasks enable/start systemd services and timers, which
+# the containers (no systemd) cannot provide.
 
 - name: Converge
   hosts: all
   become: true
   vars:
-    user_catalog:
-      molecule_user:
-        user_roles: {}
-    user_list:
-      - name: molecule_user
+    packages_enable_auto_upgrades: false
   roles:
     - role: odem.os.packages

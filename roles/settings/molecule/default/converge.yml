@@ -1,15 +1,14 @@
 ---
-# Minimal converge: invoke the role with default vars + a synthetic user
-# so user-resolved consumers see something without enabling all roles.
+# Minimal converge: invoke the role with default vars — hostname, locale,
+# keyboard, console and timezone configuration.
 
 - name: Converge
   hosts: all
   become: true
+  # Containers have no systemd: console-setup service + timedatectl/chrony
+  # management stay off; hostname/locale/keyboard/console-file config runs.
   vars:
-    user_catalog:
-      molecule_user:
-        user_roles: {}
-    user_list:
-      - name: molecule_user
+    settings_enable_console: false
+    settings_enable_time: false
   roles:
     - role: odem.os.settings

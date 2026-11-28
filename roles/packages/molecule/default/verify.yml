@@ -1,12 +1,14 @@
 ---
-# Default verify: smoke-test passes if converge completed without error.
-# Replace with role-specific assertions (stat / package / command) when
-# adding semantic tests.
+# Lightweight verify for odem.os.packages: the platform package manager is
+# the expected one per family.
 
 - name: Verify
   hosts: all
   become: true
+  gather_facts: true
   tasks:
-    - name: Converge completed successfully
-      ansible.builtin.debug:
-        msg: "Smoke test for odem.os.packages passed (converge ran without error)."
+    - name: Package manager is apt or dnf
+      ansible.builtin.assert:
+        that:
+          - ansible_pkg_mgr in ['apt', 'dnf']
+        quiet: true

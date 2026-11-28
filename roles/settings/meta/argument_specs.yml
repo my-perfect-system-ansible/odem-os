@@ -82,3 +82,13 @@ argument_specs:
         type: str
         default: "8x16"
         description: "Console font size (FONTSIZE)"
+      settings_enable_console:
+        type: bool
+        required: false
+        default: true
+        description: "Manage the console-setup service (Debian; systemd)"
+      settings_enable_time:
+        type: bool
+        required: false
+        default: true
+        description: "Manage timezone (timedatectl) and the chrony service (systemd)"

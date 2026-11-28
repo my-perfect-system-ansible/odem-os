@@ -1,12 +1,13 @@
 ---
-# Default verify: smoke-test passes if converge completed without error.
-# Replace with role-specific assertions (stat / package / command) when
-# adding semantic tests.
+# Lightweight verify for odem.os.tweaks: the kmscon configuration file
+# (subpart kept enabled in converge) was deployed.
 
 - name: Verify
   hosts: all
   become: true
   tasks:
-    - name: Converge completed successfully
-      ansible.builtin.debug:
-        msg: "Smoke test for odem.os.tweaks passed (converge ran without error)."
+    - name: kmscon configuration file exists
+      ansible.builtin.stat:
+        path: /etc/kmscon/kmscon.conf
+      register: tweaks_kmscon_conf
+      failed_when: not tweaks_kmscon_conf.stat.exists

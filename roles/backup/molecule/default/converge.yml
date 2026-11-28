@@ -1,6 +1,7 @@
 ---
-# Minimal converge: invoke the role with default vars + a synthetic user
-# so user-resolved consumers see something without enabling all roles.
+# Minimal converge: odem.os.user creates the synthetic account (backup loops
+# user_present with become_user), then odem.os.backup restores from empty
+# local source dirs — the synchronize tasks become no-ops.
 
 - name: Converge
   hosts: all
@@ -11,5 +12,19 @@
         user_roles: {}
     user_list:
       - name: molecule_user
+    backup_source: /tmp/molecule-backup
+    backup_ssh_source: /tmp/molecule-backup
+  pre_tasks:
+    - name: Create empty backup source dirs
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - /tmp/molecule-backup/keys
+        - /tmp/molecule-backup/config
+        - /tmp/molecule-backup/authorized
+        - /tmp/molecule-backup/home
   roles:
+    - role: odem.os.user
     - role: odem.os.backup

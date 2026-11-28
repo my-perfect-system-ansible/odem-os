@@ -1,12 +1,17 @@
 ---
-# Default verify: smoke-test passes if converge completed without error.
-# Replace with role-specific assertions (stat / package / command) when
-# adding semantic tests.
+# Lightweight verify for odem.os.user: the synthetic user account exists
+# with a home directory. Deeper assertions come later.
 
 - name: Verify
   hosts: all
   become: true
   tasks:
-    - name: Converge completed successfully
-      ansible.builtin.debug:
-        msg: "Smoke test for odem.os.user passed (converge ran without error)."
+    - name: molecule_user account exists
+      ansible.builtin.command: id molecule_user
+      changed_when: false
+
+    - name: molecule_user home directory exists
+      ansible.builtin.stat:
+        path: /home/molecule_user
+      register: user_home
+      failed_when: not user_home.stat.exists

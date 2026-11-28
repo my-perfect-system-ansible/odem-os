@@ -12,10 +12,14 @@
 - name: Reconfigure console-setup
   ansible.builtin.command: dpkg-reconfigure -f noninteractive console-setup
   changed_when: true
-  when: ansible_facts['os_family'] == 'Debian'
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - settings_enable_console
 
 - name: Restart console-setup
   ansible.builtin.systemd:
     name: console-setup.service
     state: restarted
-  when: ansible_facts['os_family'] == 'Debian'
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - settings_enable_console

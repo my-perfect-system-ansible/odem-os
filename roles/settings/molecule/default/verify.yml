@@ -1,12 +1,21 @@
 ---
-# Default verify: smoke-test passes if converge completed without error.
-# Replace with role-specific assertions (stat / package / command) when
-# adding semantic tests.
+# Lightweight verify for odem.os.settings: hostname and locale files were
+# written on both families; /etc/default/locale only exists on Debian.
 
 - name: Verify
   hosts: all
   become: true
+  gather_facts: true
   tasks:
-    - name: Converge completed successfully
-      ansible.builtin.debug:
-        msg: "Smoke test for odem.os.settings passed (converge ran without error)."
+    - name: /etc/hostname exists
+      ansible.builtin.stat:
+        path: /etc/hostname
+      register: settings_hostname_file
+      failed_when: not settings_hostname_file.stat.exists
+
+    - name: /etc/default/locale exists (Debian)
+      ansible.builtin.stat:
+        path: /etc/default/locale
+      register: settings_locale_file
+      when: ansible_facts['os_family'] == 'Debian'
+      failed_when: settings_locale_file.stat is defined and not settings_locale_file.stat.exists

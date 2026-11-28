@@ -1,8 +1,31 @@
 ---
-# Minimal converge: invoke the role with default vars.
+# Minimal converge: zram (systemd service restart) and ramdisks (fstab +
+# mounts + journald restart) are disabled — the containers have no systemd.
+# kmscon stays enabled: its tasks stop at package install + config write.
 
 - name: Converge
   hosts: all
   become: true
+  vars:
+    tweaks_enable_zram: false
+    tweaks_enable_ramdisks: false
+  pre_tasks:
+    - name: Enable trixie-backports pocket for kmscon (mirrors odem.os.packages)
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/trixie-backports.list
+        content: |
+          Types: deb
+          URIs: http://deb.debian.org/debian
+          Suites: trixie-backports
+          Components: main
+          Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
+        owner: root
+        group: root
+        mode: "0644"
+      when: ansible_facts['os_family'] == 'Debian'
+    - name: Update apt cache
+      ansible.builtin.command: apt-get update
+      changed_when: true
+      when: ansible_facts['os_family'] == 'Debian'
   roles:
     - role: odem.os.tweaks

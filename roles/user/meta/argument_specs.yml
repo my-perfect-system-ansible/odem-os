@@ -194,11 +194,15 @@ argument_specs:
         type: dict
         required: false
         description: Mapping of macro names (referenced from C(sudo.macros) per user)
-          to lists of command patterns rendered as Cmnd_Alias entries into the shared
-          macros file.
-      user_sudo_macros_file:
-        type: str
+          to lists of command patterns rendered as Cmnd_Alias entries, one macro
+          file per group (see C(user_sudo_macros_files)).
+      user_sudo_macros_files:
+        type: dict
         required: false
-        default: /etc/sudoers.d/00_macros
-        description: Path of the shared Cmnd_Alias macros file referenced by every
-          per-user sudoers file.
+        default:
+          ADMIN_DEFAULT: /etc/sudoers.d/00_macros_admin_default
+          ADMIN_DEBUG: /etc/sudoers.d/00_macros_admin_debug
+          ADMIN_MINIMAL: /etc/sudoers.d/00_macros_admin_minimal
+        description: Per-group macro file paths — each Cmnd_Alias from
+          C(user_sudo_macros) is rendered into its own file, referenced by
+          name from every per-user sudoers file.

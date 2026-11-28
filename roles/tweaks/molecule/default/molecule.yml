@@ -1,5 +1,6 @@
 ---
-# Molecule scenario for odem.os.tweaks.
+# Molecule scenario for odem.os.tweaks — lightweight smoke test on both
+# supported platform families (Debian trixie + Fedora).
 dependency:
   name: galaxy
   enabled: false
@@ -8,10 +9,13 @@ driver:
   name: docker
 
 platforms:
-  - name: odem-os-tweaks
+  - name: odem-os-tweaks-debian
     image: geerlingguy/docker-debian13-ansible:latest
-    privileged: false
-    pre_build_image: false
+    pre_build_image: true
+    command: /bin/sh -c "while true; do sleep 1000; done"
+  - name: odem-os-tweaks-fedora
+    image: geerlingguy/docker-fedora44-ansible:latest
+    pre_build_image: true
     command: /bin/sh -c "while true; do sleep 1000; done"
 
 provisioner:
@@ -25,5 +29,3 @@ provisioner:
 
 verifier:
   name: ansible
-  playbooks:
-    verify: verify.yml

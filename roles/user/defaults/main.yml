@@ -207,10 +207,10 @@ user_groups_list: []
 # ---------------------------------------------------------------------------
 # Sudoers macros — merged from the former sudo role
 # ---------------------------------------------------------------------------
-# Mapping of Cmnd_Alias names to lists of command patterns rendered into
-# the shared macros file (user_sudo_macros_file, default
-# /etc/sudoers.d/00_macros). Per-user sudoers files reference the aliases
-# by name instead of expanding the command lists inline.
+# Mapping of Cmnd_Alias names to lists of command patterns. Each macro
+# group renders into its own macro file (one Cmnd_Alias per file, paths
+# in user_sudo_macros_files below); per-user sudoers files reference the
+# aliases by name instead of expanding the command lists inline.
 user_sudo_macros:
   ADMIN_DEFAULT:
     - "/usr/bin/apt"
@@ -253,6 +253,9 @@ user_sudo_macros:
   ADMIN_MINIMAL:
     - "/usr/bin/su -"
 
-# Shared macros file — every Cmnd_Alias from user_sudo_macros is rendered here.
-# Per-user sudoers files only reference the alias names.
-user_sudo_macros_file: "/etc/sudoers.d/00_macros"
+# Per-group macro files — each Cmnd_Alias from user_sudo_macros renders
+# into its own file. Per-user sudoers files only reference the alias names.
+user_sudo_macros_files:
+  ADMIN_DEFAULT: "/etc/sudoers.d/00_macros_admin_default"
+  ADMIN_DEBUG: "/etc/sudoers.d/00_macros_admin_debug"
+  ADMIN_MINIMAL: "/etc/sudoers.d/00_macros_admin_minimal"

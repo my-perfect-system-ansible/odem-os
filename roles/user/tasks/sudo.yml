@@ -1,6 +1,6 @@
 ---
-# Per-user sudoers — validation, the shared Cmnd_Alias macros file, per-user
-# rules, admin-group membership, and cleanup of absent users' files.
+# Per-user sudoers — validation, the per-group Cmnd_Alias macro files,
+# per-user rules, admin-group membership, and cleanup of absent users' files.
 # No add/del split: the per-user rule tasks loop user_present, the cleanup
 # task loops user_absent.
 
@@ -17,21 +17,28 @@
     label: "{{ entity.name }}"
     loop_var: entity
 
-- name: Render shared sudo Cmnd_Alias macros file
+- name: Render per-group sudo Cmnd_Alias macro files
   ansible.builtin.copy:
-    dest: "{{ user_sudo_macros_file }}"
+    dest: "{{ user_sudo_macros_files[macro_group] }}"
     content: |
-      # Managed by odem.os.user — shared Cmnd_Alias macros.
-      # Per-user sudoers files reference these aliases by name.
-      {% for macro, commands in user_sudo_macros.items() %}
-      Cmnd_Alias {{ macro }} = {{ commands | join(', ') }}
-      {% endfor %}
+      # Managed by odem.os.user — Cmnd_Alias {{ macro_group }}.
+      # Per-user sudoers files reference this alias by name.
+      Cmnd_Alias {{ macro_group }} = {{ user_sudo_macros[macro_group] | join(', ') }}
     owner: root
     group: root
     mode: "0440"
     validate: visudo -cf %s
+  loop: "{{ user_sudo_macros_files.keys() | list }}"
+  loop_control:
+    label: "{{ macro_group }}"
+    loop_var: macro_group
 
-- name: Manage per-user sudoers rules referencing shared macros
+- name: Remove legacy shared macros file
+  ansible.builtin.file:
+    path: /etc/sudoers.d/00_macros
+    state: absent
+
+- name: Manage per-user sudoers rules referencing macro aliases
   ansible.builtin.copy:
     dest: "/etc/sudoers.d/{{ entity.name | replace('.', '_') | replace('~', '_') }}"
     content: "{{ user_sudo_rule }}\n"
@@ -41,7 +48,7 @@
     validate: visudo -cf %s
   vars:
     user_sudo_rule: >-
-      {{ entity.name }} ALL=(ALL) {{ 'NOPASSWD: ALL'
+      {{ entity.name }} ALL=(ALL) NOPASSWD: {{ 'ALL'
         if (entity.sudo.nopasswd | default(false))
         else (entity.sudo.macros | default([]) | join(', ')) }}
   when: entity.sudo is defined

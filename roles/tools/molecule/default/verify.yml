@@ -1,12 +1,17 @@
 ---
-# Default verify: smoke-test passes if converge completed without error.
-# Replace with role-specific assertions (stat / package / command) when
-# adding semantic tests.
+# Lightweight verify for odem.os.tools: a representative transfer tool
+# package (curl) from the default tool lists is installed on both families.
 
 - name: Verify
   hosts: all
   become: true
+  gather_facts: true
   tasks:
-    - name: Converge completed successfully
-      ansible.builtin.debug:
-        msg: "Smoke test for odem.os.tools passed (converge ran without error)."
+    - name: Gather installed packages
+      ansible.builtin.package_facts:
+
+    - name: curl package is installed
+      ansible.builtin.assert:
+        that:
+          - "'curl' in ansible_facts.packages"
+        quiet: true
