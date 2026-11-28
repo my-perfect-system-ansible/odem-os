@@ -59,6 +59,19 @@
     loop_var: entity
     label: "{{ entity.name }}"
 
+- name: Ensure Brave profile directory exists per user
+  become: true
+  become_user: "{{ entity.name }}"
+  ansible.builtin.file:
+    path: "{{ entity.home }}/.config/BraveSoftware/Brave-Browser/Default"
+    state: directory
+    mode: "0700"
+  loop: "{{ user_present }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when: backup_enable_persist_brave
+
 - name: Restore Brave bookmarks per user
   become: true
   become_user: "{{ entity.name }}"
