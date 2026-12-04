@@ -227,6 +227,7 @@ user_sudo_macros:
     - "/usr/sbin/route -n"
     - "/usr/sbin/iptables -L *"
     - "/usr/sbin/brctl show *"
+    - "/usr/bin/iftop"
     - "/usr/sbin/poweroff"
     - "/usr/sbin/reboot"
   ADMIN_DEBUG:
